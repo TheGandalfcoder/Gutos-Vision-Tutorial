@@ -1,1 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guto's Vision — Trading Setup Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Amber pulled from the golden hour light in the image —
+               desaturated ~30% from the raw photo tone to reduce eye strain */
+            --gold:         #b8843a;
+            --gold-light:   #cc9e58;
+            --gold-dim:     rgba(184, 132, 58, 0.09);
+            --gold-glow:    rgba(184, 132, 58, 0.16);
+            --gold-border:  rgba(184, 132, 58, 0.18);
 
+            /* Warm dark — not pure black, avoids halation contrast */
+            --glass-card:   rgba(14, 10, 5, 0.82);
+            --glass-hover:  rgba(20, 15, 8, 0.88);
+            --border-subtle: rgba(255,255,255,0.055);
+
+            /* Off-white warm text — easier on eyes than #ffffff on dark */
+            --text:         #ddd0b8;
+            --text-dim:     rgba(221, 208, 184, 0.54);
+            --text-muted:   rgba(221, 208, 184, 0.30);
+
+            /* Warning — earthy terracotta, not harsh orange */
+            --warn:         #a86830;
+            --warn-dim:     rgba(168, 104, 48, 0.08);
+            --warn-border:  rgba(168, 104, 48, 0.22);
+
+            /* Red — muted, not alarm-red */
+            --red:          #9a3428;
+            --red-dim:      rgba(154, 52, 40, 0.08);
+            --red-border:   rgba(154, 52, 40, 0.22);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        /* ── BLURRED BACKGROUND ── */
+        body {
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+            min-height: 100vh;
+            background: #0d0a06;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: -60px;
+            background: url('Images/Bg.jpg') center center / cover no-repeat;
+            filter: blur(8px) brightness(0.32) saturate(1.1);
+            z-index: 0;
+            transform: scale(1.1);
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200,134,10,0.05) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header, .container, footer { position: relative; z-index: 1; }
+
+        /* ── HEADER ── */
+        header {
+            background: rgba(12, 8, 4, 0.80);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(200,134,10,0.18);
+            padding: 48px 24px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(200,134,10,0.35), transparent);
+        }
+
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gold-dim);
+            border: 1px solid var(--gold-border);
+            border-radius: 999px;
+            padding: 5px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gold-light);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+        .hero-badge-dot {
+            width: 6px; height: 6px;
+            background: var(--gold-light);
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        header h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(34px, 7vw, 62px);
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            line-height: 1.05;
+            text-transform: uppercase;
+            color: #e4d8c4;
+        }
+        header h1 em {
+            font-style: normal;
+            color: var(--gold-light);
+        }
+        .header-sub {
+            margin-top: 14px;
+            color: var(--text-dim);
+            font-size: 15px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.65;
+        }
+        .header-sub strong { color: var(--text); }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+        .stat-pill {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 999px;
+            padding: 7px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .stat-pill .val {
+            color: var(--gold-light);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        /* ── CONTAINER ── */
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 16px 80px;
+        }
+
+        /* ── INTRO BOX ── */
+        .intro-box {
+            background: var(--gold-dim);
+            border: 1px solid var(--gold-border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(10px);
+        }
+        .intro-box p { font-size: 14px; color: var(--text-dim); }
+        .intro-box p strong { color: var(--text); }
+
+        /* ── PROGRESS ── */
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .progress-bar-bg {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--gold-light);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 8px var(--gold-glow);
+        }
+        .progress-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gold-light);
+            white-space: nowrap;
+            min-width: 68px;
+            text-align: right;
+        }
+
+        /* ── SECTION DIVIDER ── */
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 24px 0 14px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .section-label::before, .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        /* ── STEP CARD ── */
+        .step {
+            background: var(--glass-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+        .step:hover { border-color: rgba(200,134,10,0.18); }
+        .step.completed {
+            border-color: rgba(200,134,10,0.30);
+            box-shadow: 0 0 24px rgba(200,134,10,0.05);
+        }
+
+        /* ── STEP HEADER ── */
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 20px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+            position: relative;
+        }
+        .step-header:hover { background: rgba(255,255,255,0.02); }
+        .step.completed .step-header { background: rgba(200,134,10,0.03); }
+
+        .tap-hint {
+            position: absolute;
+            top: 9px;
+            right: 46px;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: var(--gold-light);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+        .step.open .tap-hint, .step.completed .tap-hint { display: none; }
+
+        .step-num {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            background: rgba(200,134,10,0.08);
+            border: 1.5px solid rgba(200,134,10,0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--gold-light);
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        .step.completed .step-num {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #000;
+            font-size: 0;
+        }
+        .step.completed .step-num::after {
+            content: '✓';
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .step-title-wrap { flex: 1; min-width: 0; }
+        .step-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #e4d8c4;
+            line-height: 1.3;
+        }
+        .step-subtitle {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .step-chevron {
+            color: var(--text-muted);
+            font-size: 18px;
+            transition: transform 0.3s, color 0.2s;
+            flex-shrink: 0;
+        }
+        .step.open .step-chevron { transform: rotate(180deg); color: var(--gold-light); }
+
+        /* ── STEP BODY ── */
+        .step-body {
+            display: none;
+            padding: 6px 20px 22px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .step.open .step-body { display: block; }
+
+        /* ── BODY CONTENT ── */
+        .step-body p {
+            color: var(--text-dim);
+            font-size: 14.5px;
+            margin-top: 14px;
+            line-height: 1.65;
+        }
+        .step-body p strong { color: var(--text); }
+
+        .step-body ol, .step-body ul {
+            margin: 14px 0 0 0;
+            color: var(--text-dim);
+            font-size: 14.5px;
+            list-style: none;
+        }
+        .step-body ol { counter-reset: sc; }
+        .step-body ol li {
+            counter-increment: sc;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+        .step-body ol li::before {
+            content: counter(sc);
+            min-width: 22px;
+            height: 22px;
+            background: rgba(200,134,10,0.08);
+            border: 1px solid rgba(200,134,10,0.22);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--gold-light);
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+        .step-body ul li {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .step-body ul li::before {
+            content: '→';
+            color: var(--gold-light);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .step-body li strong { color: var(--text); }
+
+        /* ── INFO BOXES ── */
+        .info-box {
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin-top: 14px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .box-label {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .info-box.gold   { background: var(--gold-dim);  border: 1px solid var(--gold-border); color: var(--text-dim); }
+        .info-box.gold   .box-label { color: var(--gold-light); }
+        .info-box.warn   { background: var(--warn-dim);  border: 1px solid var(--warn-border); color: var(--text-dim); }
+        .info-box.warn   .box-label { color: var(--warn); }
+        .info-box.red    { background: var(--red-dim);   border: 1px solid var(--red-border);  color: var(--text-dim); }
+        .info-box.red    .box-label { color: var(--red); }
+        .info-box strong { color: var(--text); }
+
+        /* ── ACTION BUTTON ── */
+        .click-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 15px 20px;
+            background: var(--gold);
+            color: #000;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 15px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            box-shadow: 0 2px 12px rgba(200,134,10,0.20);
+            letter-spacing: 0.01em;
+        }
+        .click-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(200,134,10,0.32);
+            opacity: 0.92;
+        }
+        .click-btn:active { transform: translateY(0); }
+        .btn-left { display: flex; align-items: center; gap: 10px; }
+        .btn-arrow { font-size: 18px; opacity: 0.8; }
+
+        .click-btn.tg {
+            background: #2ca5e0;
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(44,165,224,0.18);
+        }
+        .click-btn.tg:hover { box-shadow: 0 4px 18px rgba(44,165,224,0.28); }
+
+        /* ── DONE BUTTON ── */
+        .done-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: none;
+            border: 1.5px dashed rgba(200,134,10,0.25);
+            color: var(--text-muted);
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 14px;
+            font-family: 'Inter', sans-serif;
+        }
+        .done-btn:hover {
+            border-color: var(--gold-light);
+            border-style: solid;
+            color: var(--gold-light);
+            background: var(--gold-dim);
+        }
+        .step.completed .done-btn {
+            border-color: var(--gold-light);
+            border-style: solid;
+            color: var(--gold-light);
+            background: var(--gold-dim);
+        }
+
+        /* ── FINISH BANNER ── */
+        .finish-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(200,134,10,0.10), rgba(200,134,10,0.04));
+            border: 1px solid rgba(200,134,10,0.32);
+            border-radius: 16px;
+            padding: 36px 24px;
+            text-align: center;
+            margin-top: 24px;
+            backdrop-filter: blur(16px);
+        }
+        .finish-banner.visible { display: block; }
+        .finish-banner h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--gold-light);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .finish-banner p { color: var(--text-dim); font-size: 14.5px; margin-top: 10px; line-height: 1.7; }
+        .finish-banner a { color: var(--gold-light); font-weight: 700; text-decoration: none; }
+
+        /* ── FOOTER ── */
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 28px 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            background: rgba(10, 7, 4, 0.72);
+            backdrop-filter: blur(12px);
+        }
+        footer a { color: var(--gold-light); text-decoration: none; }
+
+        @media (max-width: 480px) {
+            header { padding: 36px 16px 32px; }
+            .step-header { padding: 16px 14px; gap: 12px; }
+            .step-body { padding: 4px 14px 18px; }
+            .click-btn { font-size: 14px; padding: 13px 16px; }
+            .stats-row { gap: 8px; }
+            .stat-pill { font-size: 12px; padding: 6px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="hero-badge"><div class="hero-badge-dot"></div> Step-by-step setup guide</div>
+    <h1>Start Trading<br>With <em>Guto's Vision</em></h1>
+    <p class="header-sub">
+        <strong>Complete beginner? No problem.</strong> Follow each step in order.
+        Every action has a button — just tap it and you're done.
+    </p>
+    <div class="stats-row">
+        <div class="stat-pill"><span class="val">8</span> Simple Steps</div>
+        <div class="stat-pill"><span class="val">100%</span> Deposit Bonus</div>
+        <div class="stat-pill">From <span class="val">£250</span> — Doubled Instantly</div>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="intro-box">
+        <p><strong>Never traded before? That's fine — this guide is built for you.</strong> Tap each step to open it, follow the instructions, then press "Done" to move on. Message Guto's support on Telegram if you get stuck on anything.</p>
+    </div>
+
+    <div class="progress-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+        <div class="progress-label" id="progressLabel">0 / 8 done</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step" id="step-1">
+        <div class="step-header" onclick="toggleStep('step-1')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">1</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Create Your Account</div>
+                <div class="step-subtitle">Sign up — takes about 2 minutes</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <p>Tap the button below — it opens the sign-up page. Fill in your name, email and a password and you're in.</p>
+            <div class="info-box warn">
+                <div class="box-label">Important — read before you tap</div>
+                When you see a box asking for a <strong>Referral Code</strong> — <strong>leave it completely blank.</strong> Don't type anything in there.
+            </div>
+            <a class="click-btn" href="https://www.puprime.partners/forex-trading-account/?affid=23214226" target="_blank" rel="noopener">
+                <span class="btn-left"><span>Open Sign-Up Page</span></span>
+                <span class="btn-arrow">↗</span>
+            </a>
+            <button class="done-btn" onclick="markDone('step-1')">✓ &nbsp; Done — account created</button>
+        </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="step-2">
+        <div class="step-header" onclick="toggleStep('step-2')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">2</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Verify Your Identity</div>
+                <div class="step-subtitle">3 quick levels inside your account</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <p>Once logged in, Vantage will ask you to verify. This is completely normal — all trading platforms are legally required to do it. Just follow the prompts on screen.</p>
+            <ol>
+                <li><strong>Level 1</strong> — Email and basic personal details</li>
+                <li><strong>Level 2</strong> — Phone number and home address</li>
+                <li><strong>Level 3</strong> — Photo ID (passport or driving licence) — usually approves in seconds</li>
+            </ol>
+            <div class="info-box gold">
+                <div class="box-label">Don't worry — this is normal</div>
+                Vantage is a regulated broker. They're required by law to check who you are. Your documents are completely secure.
+            </div>
+            <button class="done-btn" onclick="markDone('step-2')">✓ &nbsp; Done — all 3 levels verified</button>
+        </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" id="step-3">
+        <div class="step-header" onclick="toggleStep('step-3')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">3</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Open Your Trading Accounts</div>
+                <div class="step-subtitle">Open 3 accounts inside your Vantage dashboard</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <p>Head to <strong>"Open Live Account"</strong> inside your Vantage dashboard and open all three of these:</p>
+            <ul>
+                <li><strong>Standard</strong> account</li>
+                <li><strong>MT5</strong> account</li>
+                <li><strong>GBP Live</strong> account</li>
+            </ul>
+            <div class="info-box gold">
+                <div class="box-label">Why three accounts?</div>
+                The <strong>GBP Live</strong> account is where your money lives and trades happen. The others link to it. Just follow the prompts — it takes a few minutes.
+            </div>
+            <button class="done-btn" onclick="markDone('step-3')">✓ &nbsp; Done — all 3 accounts opened</button>
+        </div>
+    </div>
+
+    <div class="section-label">Do this before you deposit</div>
+
+    <!-- STEP 4 -->
+    <div class="step" id="step-4">
+        <div class="step-header" onclick="toggleStep('step-4')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">4</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Claim Your 100% Bonus</div>
+                <div class="step-subtitle">Must be done BEFORE you deposit — can't be claimed after</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <div class="info-box red">
+                <div class="box-label">Do not skip this step</div>
+                <strong>Claim the bonus first — before any deposit.</strong> If you deposit without claiming it, it's gone and can't be recovered.
+            </div>
+            <p>Here's what to do:</p>
+            <ol>
+                <li>Inside your Vantage dashboard, find the <strong>Promotions</strong> or <strong>Promo</strong> tab</li>
+                <li>Find the <strong>"100% Deposit Bonus"</strong> offer</li>
+                <li>Click <strong>Opt In</strong> and confirm it</li>
+                <li>Check your email — you'll get a confirmation that it's been applied</li>
+            </ol>
+            <div class="info-box gold">
+                <div class="box-label">What this means for you</div>
+                Deposit <strong>£250 → trade with £500.</strong> Vantage matches your deposit pound for pound.
+            </div>
+            <button class="done-btn" onclick="markDone('step-4')">✓ &nbsp; Done — bonus claimed and confirmed</button>
+        </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step" id="step-5">
+        <div class="step-header" onclick="toggleStep('step-5')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">5</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Make Your First Deposit</div>
+                <div class="step-subtitle">£200–£250 recommended</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <p>Bonus claimed? Great. Now go to <strong>Deposit</strong> in your Vantage dashboard and add funds to your <strong>GBP Live</strong> account.</p>
+            <div class="info-box gold">
+                <div class="box-label">Recommended amount</div>
+                <strong>£200–£250</strong> is the sweet spot. With the bonus on top, you'll have plenty to trade comfortably from day one.
+            </div>
+            <div class="info-box warn">
+                <div class="box-label">Had a Vantage account before?</div>
+                <strong>Message Guto's support before you deposit</strong> (link in Step 8) so we can make sure everything's set up correctly for you.
+            </div>
+            <button class="done-btn" onclick="markDone('step-5')">✓ &nbsp; Done — deposited</button>
+        </div>
+    </div>
+
+    <div class="section-label">Connect your MT5 app</div>
+
+    <!-- STEP 6 -->
+    <div class="step" id="step-6">
+        <div class="step-header" onclick="toggleStep('step-6')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">6</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Download MetaTrader 5 (MT5)</div>
+                <div class="step-subtitle">The trading app — free to download</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <p>MT5 is where your trades happen. Think of it like a free app on your phone — you download it once and that's your trading platform.</p>
+            <ol>
+                <li>Open your phone's <strong>App Store</strong> (iPhone) or <strong>Google Play</strong> (Android)</li>
+                <li>Search <strong>"MetaTrader 5"</strong></li>
+                <li>Download and install — it's free</li>
+            </ol>
+            <div class="info-box gold">
+                <div class="box-label">Phone is easiest</div>
+                Most people use the mobile app. It's straightforward and lets you follow trades from anywhere.
+            </div>
+            <button class="done-btn" onclick="markDone('step-6')">✓ &nbsp; Done — MT5 downloaded</button>
+        </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="step" id="step-7">
+        <div class="step-header" onclick="toggleStep('step-7')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">7</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Connect MT5 to Your Live Account</div>
+                <div class="step-subtitle">Your login details are in an email from Vantage</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <p>When you opened your live account, Vantage sent you an email with your <strong>MT5 login details</strong>. Go find that email — you need it now.</p>
+            <ol>
+                <li>Open MT5 and tap <strong>"Sign In to Existing Account"</strong></li>
+                <li>Search for <strong>Vantage</strong> as your broker and select it</li>
+                <li>Enter your <strong>Login number</strong>, <strong>Password</strong> and <strong>Server</strong> from the email</li>
+                <li>Tap <strong>Sign In</strong> — your balance will appear on screen</li>
+            </ol>
+            <div class="info-box warn">
+                <div class="box-label">Can't find the email?</div>
+                Check your <strong>spam/junk folder</strong> and search for <strong>"Vantage"</strong>. You can also find your login details inside your Vantage dashboard under your account.
+            </div>
+            <button class="done-btn" onclick="markDone('step-7')">✓ &nbsp; Done — MT5 connected and showing my balance</button>
+        </div>
+    </div>
+
+    <!-- STEP 8 -->
+    <div class="step" id="step-8">
+        <div class="step-header" onclick="toggleStep('step-8')">
+            <div class="tap-hint">Tap to open</div>
+            <div class="step-num">8</div>
+            <div class="step-title-wrap">
+                <div class="step-title">Message Guto's Support</div>
+                <div class="step-subtitle">Last step — let us know you're all set up</div>
+            </div>
+            <div class="step-chevron">⌄</div>
+        </div>
+        <div class="step-body">
+            <p>Tap the button below to open the Telegram and send a message to let us know you're all set up. We'll take it from there.</p>
+            <div class="info-box warn">
+                <div class="box-label">Also message here if:</div>
+                You've had a <strong>Vantage account before</strong> — message us <strong>before you deposit</strong> so we can make sure everything goes smoothly for you.
+            </div>
+            <a class="click-btn tg" href="https://t.me/GutoSupport" target="_blank" rel="noopener">
+                <span class="btn-left"><span>Message Guto's Support on Telegram</span></span>
+                <span class="btn-arrow">↗</span>
+            </a>
+            <button class="done-btn" onclick="markDone('step-8')">✓ &nbsp; Done — message sent</button>
+        </div>
+    </div>
+
+    <!-- FINISH BANNER -->
+    <div class="finish-banner" id="finishBanner">
+        <h2>You're all set — welcome!</h2>
+        <p>Your account is funded, your bonus is active, and MT5 is connected.<br>
+        You're ready to follow Guto's live trading calls.<br><br>
+        Any questions at all — we're always here.<br><br>
+        <a href="https://t.me/GutoSupport" target="_blank" rel="noopener">Message Guto's Support on Telegram →</a></p>
+    </div>
+
+</div>
+
+<footer>
+    Guto's Vision &nbsp;·&nbsp; Questions? <a href="https://t.me/GutoSupport" target="_blank" rel="noopener">Telegram Support</a>
+</footer>
+
+<script>
+    const TOTAL = 8;
+
+    function toggleStep(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('open', !el.classList.contains('open'));
+    }
+
+    function markDone(id) {
+        const el = document.getElementById(id);
+        el.classList.add('completed');
+        el.classList.remove('open');
+        updateProgress();
+        const num = parseInt(id.split('-')[1]);
+        const next = document.getElementById('step-' + (num + 1));
+        if (next && !next.classList.contains('completed')) {
+            setTimeout(() => {
+                next.classList.add('open');
+                next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 250);
+        }
+    }
+
+    function updateProgress() {
+        const done = document.querySelectorAll('.step.completed').length;
+        document.getElementById('progressBar').style.width = Math.round((done / TOTAL) * 100) + '%';
+        document.getElementById('progressLabel').textContent = done + ' / ' + TOTAL + ' done';
+        if (done === TOTAL) {
+            setTimeout(() => {
+                const b = document.getElementById('finishBanner');
+                b.classList.add('visible');
+                b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 400);
+        }
+    }
+
+    document.getElementById('step-1').classList.add('open');
+</script>
+
+</body>
+</html>
